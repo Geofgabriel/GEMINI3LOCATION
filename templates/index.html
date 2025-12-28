@@ -20,24 +20,21 @@
                     <label for="name">Name</label>
                     <input type="text" id="name" name="name" required>
                 </div>
-                <div class="form-group">
-                    <label for="y_coord">Latitude (Y)</label>
-                    <input type="text" id="y_coord" name="y_coord" required placeholder="38.17'54.5348&quot;S">
-                    <small style="color: #64748b; font-size: 0.75rem;">Format: 38.17'54.5348"S or Decimal</small>
-                </div>
-                <div class="form-group">
-                    <label for="x_coord">Longitude (X)</label>
-                    <input type="text" id="x_coord" name="x_coord" required placeholder="68.29'46.2767&quot;W">
-                    <small style="color: #64748b; font-size: 0.75rem;">Format: 68.29'46.2767"W or Decimal</small>
-                </div>
+
                 <div class="form-group">
                     <label for="data_type">Type</label>
-                    <select id="data_type" name="data_type">
-                        <option value="Well">Oil Well</option>
-                        <option value="Seismic">Seismic Data</option>
+                    <select id="data_type" name="data_type" onchange="updateFormFields()">
+                        <option value="Well">Oil Well (1 Point)</option>
+                        <option value="Seismic 2D">Seismic 2D (2 Points)</option>
+                        <option value="Seismic 3D">Seismic 3D (4 Points)</option>
                         <option value="Other">Other</option>
                     </select>
                 </div>
+
+                <div id="coordinatesContainer">
+                    <!-- Dynamic inputs will be injected here -->
+                </div>
+
                 <button type="submit">Add Point</button>
             </form>
             <div class="links">

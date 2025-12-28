@@ -25,10 +25,23 @@ def debug():
 def handle_points():
     if request.method == 'POST':
         data = request.json
+        coords = data['coordinates'] # List of {x, y}
+        
+        # Determine geometry based on data type and number of points
+        # 1 point -> Point
+        # 2 points -> LineString
+        # 3+ points -> Polygon
+        geom_type = 'Point'
+        if len(coords) == 2:
+            geom_type = 'LineString'
+        elif len(coords) >= 3:
+            geom_type = 'Polygon'
+
+        import json
         new_point = LocationPoint(
             name=data['name'],
-            x_coord=float(data['x_coord']),
-            y_coord=float(data['y_coord']),
+            coordinates=json.dumps(coords),
+            geometry_type=geom_type,
             data_type=data['data_type']
         )
         db.session.add(new_point)

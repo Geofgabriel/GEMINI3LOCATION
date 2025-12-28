@@ -5,7 +5,6 @@ L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
 }).addTo(map);
 
-// Color coded icons could be added here, sticking to default for now
 const markers = L.layerGroup().addTo(map);
 
 function loadPoints() {
@@ -16,10 +15,24 @@ function loadPoints() {
             const group = L.featureGroup();
 
             points.forEach(point => {
-                const marker = L.marker([point.y_coord, point.x_coord])
-                    .bindPopup(`<b>${point.name}</b><br>Type: ${point.data_type}`);
-                markers.addLayer(marker);
-                group.addLayer(marker);
+                let layer;
+                const coords = point.coordinates; // List of {x, y}
+
+                if (point.geometry_type === 'Point' && coords.length > 0) {
+                    layer = L.marker([coords[0].y, coords[0].x]);
+                } else if (point.geometry_type === 'LineString' && coords.length > 1) {
+                    const latlngs = coords.map(c => [c.y, c.x]);
+                    layer = L.polyline(latlngs, { color: 'blue' });
+                } else if (point.geometry_type === 'Polygon' && coords.length > 2) {
+                    const latlngs = coords.map(c => [c.y, c.x]);
+                    layer = L.polygon(latlngs, { color: 'red' });
+                }
+
+                if (layer) {
+                    layer.bindPopup(`<b>${point.name}</b><br>Type: ${point.data_type}`);
+                    markers.addLayer(layer);
+                    group.addLayer(layer);
+                }
             });
 
             if (points.length > 0) {
@@ -28,59 +41,98 @@ function loadPoints() {
         });
 }
 
+// Helper function to parse coordinates
+function parseCoordinate(input) {
+    if (!input) return null;
+    input = input.trim();
+
+    // Check if already decimal
+    if (!isNaN(input)) {
+        return parseFloat(input);
+    }
+
+    // Parse format: 38.17'54.5348"S (Degrees.Minutes'Seconds"Direction)
+    // Regex allows for dot or degree symbol between deg and min
+    // Removed anchors ^ and $ to allow input like "Lat: 38..."
+    const dmsRegex = /(\d+)[\.|\°|\s](\d+)['|′](\d+(?:\.\d+)?)["|″]([NSEW])/i;
+    const match = input.match(dmsRegex);
+
+    if (match) {
+        const degrees = parseFloat(match[1]);
+        const minutes = parseFloat(match[2]);
+        const seconds = parseFloat(match[3]);
+        const direction = match[4].toUpperCase();
+
+        let decimal = degrees + (minutes / 60) + (seconds / 3600);
+
+        if (direction === 'S' || direction === 'W') {
+            decimal = -decimal;
+        }
+
+        return decimal;
+    }
+
+    // If regex fails
+    alert(`Could not parse coordinate: ${input}. Expected format: 38.17'54.5348"S`);
+    return null;
+}
+
+function updateFormFields() {
+    const type = document.getElementById('data_type').value;
+    const container = document.getElementById('coordinatesContainer');
+    container.innerHTML = '';
+
+    let numPoints = 1;
+    if (type === 'Seismic 2D') numPoints = 2;
+    if (type === 'Seismic 3D') numPoints = 4;
+
+    for (let i = 0; i < numPoints; i++) {
+        const div = document.createElement('div');
+        div.className = 'coordinate-pair';
+        div.style.marginBottom = '1rem';
+        div.innerHTML = `
+            <p style="font-weight: 500; margin-bottom: 0.5rem;">Point ${i + 1}</p>
+            <div class="form-group">
+                <label>Latitude (Y)</label>
+                <input type="text" name="y_coord_${i}" required placeholder="38.17'54.5348&quot;S">
+            </div>
+            <div class="form-group">
+                <label>Longitude (X)</label>
+                <input type="text" name="x_coord_${i}" required placeholder="68.29'46.2767&quot;W">
+            </div>
+            <hr style="border: 0; border-top: 1px solid #e2e8f0; margin: 1rem 0;">
+        `;
+        container.appendChild(div);
+    }
+}
+
 document.getElementById('pointForm').addEventListener('submit', function (e) {
     e.preventDefault();
 
     const formData = new FormData(e.target);
+    const type = formData.get('data_type');
+    let numPoints = 1;
+    if (type === 'Seismic 2D') numPoints = 2;
+    if (type === 'Seismic 3D') numPoints = 4;
 
-    // Helper function to parse coordinates
-    function parseCoordinate(input) {
-        if (!input) return null;
-        input = input.trim();
+    const coordinates = [];
 
-        // Check if already decimal
-        if (!isNaN(input)) {
-            return parseFloat(input);
-        }
+    for (let i = 0; i < numPoints; i++) {
+        const yRaw = formData.get(`y_coord_${i}`);
+        const xRaw = formData.get(`x_coord_${i}`);
 
-        // Parse format: 38.17'54.5348"S (Degrees.Minutes'Seconds"Direction)
-        // Regex allows for dot or degree symbol between deg and min
-        // Removed anchors ^ and $ to allow input like "Lat: 38..."
-        const dmsRegex = /(\d+)[\.|\°|\s](\d+)['|′](\d+(?:\.\d+)?)["|″]([NSEW])/i;
-        const match = input.match(dmsRegex);
+        const yVal = parseCoordinate(yRaw);
+        const xVal = parseCoordinate(xRaw);
 
-        if (match) {
-            const degrees = parseFloat(match[1]);
-            const minutes = parseFloat(match[2]);
-            const seconds = parseFloat(match[3]);
-            const direction = match[4].toUpperCase();
+        if (yVal === null || xVal === null) return;
 
-            let decimal = degrees + (minutes / 60) + (seconds / 3600);
-
-            if (direction === 'S' || direction === 'W') {
-                decimal = -decimal;
-            }
-
-            return decimal;
-        }
-
-        // If regex fails
-        alert(`Could not parse coordinate: ${input}. Expected format: 38.17'54.5348"S`);
-        return null;
-    }
-
-    const yVal = parseCoordinate(formData.get('y_coord'));
-    const xVal = parseCoordinate(formData.get('x_coord'));
-
-    if (yVal === null || xVal === null) {
-        return; // Stop submission if parsing failed
+        coordinates.push({ x: xVal, y: yVal });
     }
 
     const data = {
         name: formData.get('name'),
-        y_coord: yVal,
-        x_coord: xVal,
-        data_type: formData.get('data_type')
+        coordinates: coordinates,
+        data_type: type
     };
 
     fetch('/api/points', {
@@ -94,17 +146,15 @@ document.getElementById('pointForm').addEventListener('submit', function (e) {
         .then(point => {
             // Clear form
             e.target.reset();
+            updateFormFields(); // Reset fields to default (Well)
 
-            // Add new marker
-            const marker = L.marker([point.y_coord, point.x_coord])
-                .bindPopup(`<b>${point.name}</b><br>Type: ${point.data_type}`);
-            markers.addLayer(marker);
-
-            // Fly to new point
-            map.flyTo([point.y_coord, point.x_coord], 10);
+            // Reload map
+            loadPoints();
         })
         .catch(error => console.error('Error:', error));
 });
 
+// Initialize form
+updateFormFields();
 // Load points on startup
 loadPoints();
