@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geoposition App</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="" />
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="container">
+        <aside class="sidebar">
+            <h1>Geoposition</h1>
+            <form id="pointForm">
+                <div class="form-group">
+                    <label for="name">Name</label>
+                    <input type="text" id="name" name="name" required>
+                </div>
+                <div class="form-group">
+                    <label for="y_coord">Latitude (Y)</label>
+                    <input type="text" id="y_coord" name="y_coord" required placeholder="38.17'54.5348&quot;S">
+                    <small style="color: #64748b; font-size: 0.75rem;">Format: 38.17'54.5348"S or Decimal</small>
+                </div>
+                <div class="form-group">
+                    <label for="x_coord">Longitude (X)</label>
+                    <input type="text" id="x_coord" name="x_coord" required placeholder="68.29'46.2767&quot;W">
+                    <small style="color: #64748b; font-size: 0.75rem;">Format: 68.29'46.2767"W or Decimal</small>
+                </div>
+                <div class="form-group">
+                    <label for="data_type">Type</label>
+                    <select id="data_type" name="data_type">
+                        <option value="Well">Oil Well</option>
+                        <option value="Seismic">Seismic Data</option>
+                        <option value="Other">Other</option>
+                    </select>
+                </div>
+                <button type="submit">Add Point</button>
+            </form>
+            <div class="links">
+                <a href="/debug">View Data Table</a>
+            </div>
+        </aside>
+        <main id="map"></main>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+
+</html>

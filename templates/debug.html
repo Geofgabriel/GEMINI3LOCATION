@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geoposition Data - Debug</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div class="debug-container">
+        <header>
+            <h1>Registered Locations</h1>
+            <a href="/" class="back-link">← Back to Map</a>
+        </header>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Latitude (Y)</th>
+                    <th>Longitude (X)</th>
+                    <th>Type</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for point in points %}
+                <tr>
+                    <td>{{ point.id }}</td>
+                    <td>{{ point.name }}</td>
+                    <td>{{ point.y_coord }}</td>
+                    <td>{{ point.x_coord }}</td>
+                    <td>{{ point.data_type }}</td>
+                    <td><button onclick="deletePoint({{ point.id }})" class="delete-btn">Delete</button></td>
+                </tr>
+                {% else %}
+                <tr>
+                    <td colspan="6" style="text-align: center;">No data available</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        <div style="margin-top: 2rem; text-align: right;">
+            <button onclick="clearAll()" class="clear-btn">Clear All Data</button>
+        </div>
+    </div>
+
+    <script>
+        function deletePoint(id) {
+            if (confirm('Are you sure you want to delete this point?')) {
+                fetch(`/api/points/${id}`, { method: 'DELETE' })
+                    .then(response => {
+                        if (response.ok) window.location.reload();
+                        else alert('Failed to delete point');
+                    });
+            }
+        }
+
+        function clearAll() {
+            if (confirm('Are you sure you want to clear ALL data? This cannot be undone.')) {
+                fetch('/api/points', { method: 'DELETE' })
+                    .then(response => {
+                        if (response.ok) window.location.reload();
+                        else alert('Failed to clear data');
+                    });
+            }
+        }
+    </script>
+</body>
+
+</html>
