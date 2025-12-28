@@ -14,22 +14,75 @@ function loadPoints() {
             markers.clearLayers();
             const group = L.featureGroup();
 
+            // Custom Icons
+            const starIcon = L.divIcon({
+                className: 'custom-div-icon',
+                html: '<div class="marker-star">★</div>',
+                iconSize: [24, 24],
+                iconAnchor: [12, 12]
+            });
+
+            const dotIcon = L.divIcon({
+                className: 'custom-div-icon',
+                html: '<div class="marker-dot"></div>',
+                iconSize: [12, 12],
+                iconAnchor: [6, 6]
+            });
+
+            const squareIcon = L.divIcon({
+                className: 'custom-div-icon',
+                html: '<div class="marker-square"></div>',
+                iconSize: [12, 12],
+                iconAnchor: [6, 6]
+            });
+
             points.forEach(point => {
                 let layer;
                 const coords = point.coordinates; // List of {x, y}
 
                 if (point.geometry_type === 'Point' && coords.length > 0) {
-                    layer = L.marker([coords[0].y, coords[0].x]);
+                    // Oil Well: Star
+                    layer = L.marker([coords[0].y, coords[0].x], { icon: starIcon });
                 } else if (point.geometry_type === 'LineString' && coords.length > 1) {
+                    // 2D: Line + Dots at vertices
                     const latlngs = coords.map(c => [c.y, c.x]);
-                    layer = L.polyline(latlngs, { color: 'blue' });
+                    layer = L.layerGroup();
+
+                    // Add Line
+                    const line = L.polyline(latlngs, { color: 'blue' });
+                    layer.addLayer(line);
+
+                    // Add Dots at vertices
+                    latlngs.forEach(ll => {
+                        const dot = L.marker(ll, { icon: dotIcon });
+                        layer.addLayer(dot);
+                    });
                 } else if (point.geometry_type === 'Polygon' && coords.length > 2) {
+                    // 3D: Polygon + Squares at vertices
                     const latlngs = coords.map(c => [c.y, c.x]);
-                    layer = L.polygon(latlngs, { color: 'red' });
+                    layer = L.layerGroup();
+
+                    // Add Polygon
+                    const poly = L.polygon(latlngs, { color: 'red' });
+                    layer.addLayer(poly);
+
+                    // Add Squares at vertices
+                    latlngs.forEach(ll => {
+                        const square = L.marker(ll, { icon: squareIcon });
+                        layer.addLayer(square);
+                    });
                 }
 
                 if (layer) {
-                    layer.bindPopup(`<b>${point.name}</b><br>Type: ${point.data_type}`);
+                    // Bind popup to the main geometric shape if possible, or iterate
+                    if (layer instanceof L.LayerGroup) {
+                        layer.eachLayer(l => {
+                            l.bindPopup(`<b>${point.name}</b><br>Type: ${point.data_type}`);
+                        });
+                    } else {
+                        layer.bindPopup(`<b>${point.name}</b><br>Type: ${point.data_type}`);
+                    }
+
                     markers.addLayer(layer);
                     group.addLayer(layer);
                 }

@@ -176,3 +176,32 @@ tr:hover {
 .clear-btn:hover {
     background-color: #0f172a;
 }
+
+/* Custom Map Markers */
+.marker-star {
+    font-size: 24px;
+    color: #ffd700;
+    /* Gold */
+    text-shadow: 0 0 3px #000;
+    text-align: center;
+    line-height: 24px;
+}
+
+.marker-dot {
+    width: 12px;
+    height: 12px;
+    background-color: #000000;
+    /* Black */
+    border: 2px solid white;
+    border-radius: 50%;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+}
+
+.marker-square {
+    width: 12px;
+    height: 12px;
+    background-color: #000000;
+    /* Black */
+    border: 2px solid white;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+}
